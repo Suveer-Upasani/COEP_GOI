@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Elite Leaderboard - Challenge Rankings</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #00ff00;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.8) 100%),
+                repeating-linear-gradient(90deg, transparent, transparent 98px, rgba(0, 255, 0, 0.03) 100px);
+            z-index: -1;
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 100px 0;
+            }
+        }
+
+        .header {
+            text-align: center;
+            padding: 30px 0;
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.1), rgba(0, 100, 0, 0.1));
+            border: 2px solid #00ff00;
+            margin: 20px;
+            border-radius: 15px;
+            box-shadow: 0 0 30px rgba(0, 255, 0, 0.3);
+            position: relative;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -2px;
+            left: -2px;
+            right: -2px;
+            bottom: -2px;
+            background: linear-gradient(45deg, #00ff00, #00aa00, #00ff00);
+            border-radius: 15px;
+            z-index: -1;
+            animation: glow-border 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow-border {
+            from {
+                box-shadow: 0 0 20px #00ff00;
+            }
+
+            to {
+                box-shadow: 0 0 40px #00ff00, 0 0 60px #00ff00;
+            }
+        }
+
+        .header h1 {
+            font-size: 3.5em;
+            margin-bottom: 15px;
+            text-shadow: 0 0 20px #00ff00;
+            letter-spacing: 4px;
+            animation: glow-text 3s ease-in-out infinite alternate;
+        }
+
+        @keyframes glow-text {
+            from {
+                text-shadow: 0 0 20px #00ff00;
+            }
+
+            to {
+                text-shadow: 0 0 40px #00ff00, 0 0 60px #00ff00;
+            }
+        }
+
+        .header p {
+            font-size: 1.4em;
+            opacity: 0.9;
+            color: #00dd00;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: rgba(0, 50, 0, 0.6);
+            border: 2px solid #00aa00;
+            color: #00ff00;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: rgba(0, 100, 0, 0.8);
+            border-color: #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .stats-overview {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: rgba(0, 30, 0, 0.8);
+            border: 2px solid #00aa00;
+            border-radius: 15px;
+            padding: 25px;
+            text-align: center;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+            position: relative;
+        }
+
+        .stat-card::before {
+            content: '';
+            position: absolute;
+            top: 5px;
+            left: 5px;
+            right: 5px;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, #00ff00, transparent);
+            border-radius: 1px;
+        }
+
+        .stat-number {
+            font-size: 3em;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 15px #00ff00;
+            margin-bottom: 10px;
+            line-height: 1;
+        }
+
+        .stat-label {
+            font-size: 1.1em;
+            color: #00aa00;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+        }
+
+        .leaderboard-panel {
+            background: rgba(0, 30, 0, 0.8);
+            border: 2px solid #00aa00;
+            border-radius: 15px;
+            padding: 30px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.2);
+        }
+
+        .panel-title {
+            font-size: 2em;
+            font-weight: bold;
+            margin-bottom: 30px;
+            text-align: center;
+            color: #00ff00;
+            text-shadow: 0 0 15px #00ff00;
+            letter-spacing: 3px;
+        }
+
+        .leaderboard {
+            max-height: 800px;
+            overflow-y: auto;
+        }
+
+        .leaderboard::-webkit-scrollbar {
+            width: 12px;
+        }
+
+        .leaderboard::-webkit-scrollbar-track {
+            background: rgba(0, 50, 0, 0.3);
+            border-radius: 6px;
+        }
+
+        .leaderboard::-webkit-scrollbar-thumb {
+            background: #00aa00;
+            border-radius: 6px;
+        }
+
+        .leaderboard::-webkit-scrollbar-thumb:hover {
+            background: #00ff00;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 25px;
+            margin-bottom: 15px;
+            background: rgba(0, 40, 0, 0.6);
+            border: 2px solid #00aa00;
+            border-radius: 12px;
+            transition: all 0.4s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .leaderboard-entry::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(0, 255, 0, 0.1), transparent);
+            transition: left 0.5s ease;
+        }
+
+        .leaderboard-entry:hover::before {
+            left: 100%;
+        }
+
+        .leaderboard-entry:hover {
+            background: rgba(0, 70, 0, 0.8);
+            border-color: #00ff00;
+            transform: translateX(10px) scale(1.02);
+            box-shadow: 0 10px 30px rgba(0, 255, 0, 0.3);
+        }
+
+        .leaderboard-entry.top-3 {
+            border-width: 3px;
+            animation: champion-glow 2s ease-in-out infinite alternate;
+        }
+
+        @keyframes champion-glow {
+            from {
+                box-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+            }
+
+            to {
+                box-shadow: 0 0 25px rgba(0, 255, 0, 0.6), 0 0 35px rgba(0, 255, 0, 0.3);
+            }
+        }
+
+        .rank-section {
+            display: flex;
+            align-items: center;
+            gap: 25px;
+            flex: 1;
+        }
+
+        .rank-display {
+            min-width: 80px;
+            text-align: center;
+        }
+
+        .rank-icon {
+            font-size: 3em;
+            line-height: 1;
+        }
+
+        .rank-number {
+            font-size: 2.5em;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .participant-info {
+            flex: 2;
+        }
+
+        .participant-name {
+            font-size: 1.8em;
+            font-weight: bold;
+            color: #00ff00;
+            margin-bottom: 8px;
+            text-shadow: 0 0 8px #00ff00;
+            letter-spacing: 2px;
+        }
+
+        .participant-details {
+            display: flex;
+            gap: 20px;
+            font-size: 1.1em;
+            color: #00aa00;
+        }
+
+        .detail-item {
+            padding: 4px 12px;
+            background: rgba(0, 50, 0, 0.6);
+            border: 1px solid #00aa00;
+            border-radius: 15px;
+        }
+
+        .score-section {
+            text-align: right;
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+            gap: 10px;
+        }
+
+        .score-large {
+            font-size: 3.5em;
+            font-weight: bold;
+            color: #00ff00;
+            text-shadow: 0 0 15px #00ff00;
+            line-height: 1;
+        }
+
+        .grade-badge {
+            background: rgba(0, 150, 0, 0.9);
+            color: #00ff00;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 1.2em;
+            border: 2px solid #00ff00;
+            text-shadow: 0 0 5px #00ff00;
+            min-width: 60px;
+        }
+
+        .grade-a-plus {
+            background: rgba(0, 200, 0, 0.9);
+            animation: grade-glow 1.5s ease-in-out infinite alternate;
+        }
+
+        .grade-a {
+            background: rgba(0, 180, 0, 0.9);
+        }
+
+        .grade-b {
+            background: rgba(100, 150, 0, 0.9);
+            color: #ffff00;
+            border-color: #ffff00;
+        }
+
+        .grade-c {
+            background: rgba(150, 100, 0, 0.9);
+            color: #ffaa00;
+            border-color: #ffaa00;
+        }
+
+        .grade-f {
+            background: rgba(150, 0, 0, 0.9);
+            color: #ff4444;
+            border-color: #ff4444;
+        }
+
+        @keyframes grade-glow {
+            from {
+                box-shadow: 0 0 10px rgba(0, 255, 0, 0.5);
+            }
+
+            to {
+                box-shadow: 0 0 20px rgba(0, 255, 0, 0.8);
+            }
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 60px;
+            color: #00aa00;
+            font-size: 1.5em;
+            border: 2px dashed #00aa00;
+            border-radius: 15px;
+            background: rgba(0, 50, 0, 0.3);
+        }
+
+        .refresh-info {
+            text-align: center;
+            margin-top: 20px;
+            color: #00aa00;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        @media (max-width: 768px) {
+            .header h1 {
+                font-size: 2.5em;
+            }
+
+            .leaderboard-entry {
+                flex-direction: column;
+                text-align: center;
+                gap: 15px;
+                padding: 20px;
+            }
+
+            .rank-section,
+            .participant-info,
+            .score-section {
+                align-items: center;
+            }
+
+            .participant-details {
+                justify-content: center;
+                flex-wrap: wrap;
+            }
+
+            .stats-overview {
+                grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            }
+
+            .stat-number {
+                font-size: 2.5em;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🏆 ELITE CHALLENGE LEADERBOARD 🏆</h1>
+        <p>The Ultimate Biomechanical Performance Rankings</p>
+    </div>
+
+    <div class="navigation">
+        <a href="/" class="nav-btn">🏠 Dashboard</a>
+        <a href="/competition" class="nav-btn">🏆 Competition</a>
+        <a href="/analytics" class="nav-btn">📊 Analytics</a>
+        <a href="/leaderboard" class="nav-btn active">🥇 Leaderboard</a>
+    </div>
+
+    <div class="container">
+        <!-- Statistics Overview -->
+        <div class="stats-overview" id="statsOverview">
+            <div class="stat-card">
+                <div class="stat-number" id="totalCompetitors">0</div>
+                <div class="stat-label">TOTAL CHALLENGERS</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="averageScore">--</div>
+                <div class="stat-label">AVERAGE SCORE</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="highestScore">--</div>
+                <div class="stat-label">HIGHEST SCORE</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-number" id="topGrade">--</div>
+                <div class="stat-label">TOP GRADE</div>
+            </div>
+        </div>
+
+        <!-- Main Leaderboard -->
+        <div class="leaderboard-panel">
+            <div class="panel-title">🥇 PERFORMANCE RANKINGS</div>
+            <div class="leaderboard" id="leaderboard">
+                <div class="no-data">
+                    >>> LOADING COMPETITION DATA <<<br><br>
+                        INITIALIZING PERFORMANCE RANKINGS...
+                </div>
+            </div>
+            <div class="refresh-info" id="refreshInfo">
+                Auto-refreshing every 3 seconds • Last updated: <span id="lastUpdate">--</span>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let leaderboardData = [];
+        let lastUpdateTime = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🏆 Elite Challenge Leaderboard Loaded');
+            startUpdates();
+        });
+
+        function startUpdates() {
+            updateLeaderboard();
+            setInterval(updateLeaderboard, 3000); // Update every 3 seconds
+        }
+
+        async function updateLeaderboard() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                leaderboardData = data.leaderboard || [];
+                lastUpdateTime = new Date();
+
+                updateStatistics();
+                displayLeaderboard();
+                updateRefreshInfo();
+
+            } catch (error) {
+                console.error('Error updating leaderboard:', error);
+                showErrorState();
+            }
+        }
+
+        function updateStatistics() {
+            const totalCompetitors = leaderboardData.length;
+
+            let averageScore = 0;
+            let highestScore = 0;
+            let topGrade = '--';
+
+            if (leaderboardData.length > 0) {
+                const scores = leaderboardData.map(entry => entry.score);
+                averageScore = scores.reduce((a, b) => a + b, 0) / scores.length;
+                highestScore = Math.max(...scores);
+                topGrade = leaderboardData[0].grade; // First entry is highest
+            }
+
+            // Update DOM
+            document.getElementById('totalCompetitors').textContent = totalCompetitors;
+            document.getElementById('averageScore').textContent = averageScore > 0 ? averageScore.toFixed(1) : '--';
+            document.getElementById('highestScore').textContent = highestScore > 0 ? highestScore.toFixed(1) : '--';
+            document.getElementById('topGrade').textContent = topGrade;
+
+            // Animate numbers
+            animateNumbers();
+        }
+
+        function animateNumbers() {
+            const numbers = document.querySelectorAll('.stat-number');
+            numbers.forEach(num => {
+                num.style.transform = 'scale(1.1)';
+                setTimeout(() => {
+                    num.style.transform = 'scale(1)';
+                }, 200);
+            });
+        }
+
+        function displayLeaderboard() {
+            const leaderboardElement = document.getElementById('leaderboard');
+
+            if (!leaderboardData || leaderboardData.length === 0) {
+                leaderboardElement.innerHTML = `
+                    <div class="no-data">
+                        >>> NO COMPLETED SESSIONS FOUND <<<br><br>
+                        AWAITING FIRST CHALLENGER RESULTS...<br>
+                        COMPLETE A SESSION TO APPEAR ON THE LEADERBOARD
+                    </div>
+                `;
+                return;
+            }
+
+            const html = leaderboardData.map((entry, index) => {
+                const isTop3 = index < 3;
+                const rankDisplay = getRankDisplay(index);
+                const gradeClass = getGradeClass(entry.grade);
+
+                return `
+                    <div class="leaderboard-entry ${isTop3 ? 'top-3' : ''}">
+                        <div class="rank-section">
+                            <div class="rank-display">
+                                ${typeof rankDisplay === 'string' && rankDisplay.length === 2 ?
+                        `<div class="rank-icon">${rankDisplay}</div>` :
+                        `<div class="rank-number">${rankDisplay}</div>`
+                    }
+                            </div>
+                            <div class="participant-info">
+                                <div class="participant-name">${entry.name.toUpperCase()}</div>
+                                <div class="participant-details">
+                                    <div class="detail-item">REPS: ${entry.rep_count}</div>
+                                    <div class="detail-item">GRADE: ${entry.grade}</div>
+                                    <div class="detail-item">RANK: ${getRankText(index)}</div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="score-section">
+                            <div class="score-large">${entry.score.toFixed(1)}</div>
+                            <div class="grade-badge ${gradeClass}">${entry.grade}</div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            leaderboardElement.innerHTML = html;
+        }
+
+        function getRankDisplay(index) {
+            switch (index) {
+                case 0: return '👑';
+                case 1: return '🥈';
+                case 2: return '🥉';
+                default: return `#${index + 1}`;
+            }
+        }
+
+        function getRankText(index) {
+            switch (index) {
+                case 0: return 'CHAMPION';
+                case 1: return 'RUNNER-UP';
+                case 2: return 'THIRD PLACE';
+                default: return `${index + 1}${getOrdinalSuffix(index + 1)} PLACE`;
+            }
+        }
+
+        function getOrdinalSuffix(num) {
+            const ones = num % 10;
+            const tens = Math.floor(num / 10) % 10;
+            if (tens === 1) return 'th';
+            switch (ones) {
+                case 1: return 'st';
+                case 2: return 'nd';
+                case 3: return 'rd';
+                default: return 'th';
+            }
+        }
+
+        function getGradeClass(grade) {
+            switch (grade) {
+                case 'A+': return 'grade-a-plus';
+                case 'A': case 'A-': return 'grade-a';
+                case 'B+': case 'B': case 'B-': return 'grade-b';
+                case 'C+': case 'C': case 'C-': return 'grade-c';
+                case 'F': return 'grade-f';
+                default: return '';
+            }
+        }
+
+        function updateRefreshInfo() {
+            const refreshInfo = document.getElementById('refreshInfo');
+            const lastUpdate = document.getElementById('lastUpdate');
+
+            if (lastUpdateTime) {
+                lastUpdate.textContent = lastUpdateTime.toLocaleTimeString();
+                refreshInfo.style.opacity = '1';
+            }
+        }
+
+        function showErrorState() {
+            const leaderboardElement = document.getElementById('leaderboard');
+            leaderboardElement.innerHTML = `
+                <div class="no-data">
+                    ❌ CONNECTION ERROR ❌<br><br>
+                    UNABLE TO LOAD LEADERBOARD DATA<br>
+                    RETRYING AUTOMATICALLY...
+                </div>
+            `;
+        }
+
+        // Add visual effects
+        function addVisualEffects() {
+            // Create floating particles
+            const container = document.body;
+
+            setInterval(() => {
+                if (Math.random() < 0.3) {
+                    createFloatingParticle(container);
+                }
+            }, 2000);
+        }
+
+        function createFloatingParticle(container) {
+            const particle = document.createElement('div');
+            particle.style.cssText = `
+                position: fixed;
+                width: 4px;
+                height: 4px;
+                background: #00ff00;
+                border-radius: 50%;
+                pointer-events: none;
+                z-index: -1;
+                left: ${Math.random() * window.innerWidth}px;
+                top: ${window.innerHeight + 10}px;
+                box-shadow: 0 0 10px #00ff00;
+                animation: floatUp 8s linear forwards;
+            `;
+
+            container.appendChild(particle);
+
+            setTimeout(() => {
+                if (particle.parentNode) {
+                    particle.parentNode.removeChild(particle);
+                }
+            }, 8000);
+        }
+
+        // Add floating particle animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes floatUp {
+                to {
+                    transform: translateY(-${window.innerHeight + 100}px);
+                    opacity: 0;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Initialize visual effects
+        setTimeout(addVisualEffects, 2000);
+    </script>
+</body>
+
+</html>

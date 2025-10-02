@@ -1,0 +1,648 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Performance Analytics - Elite Challenge</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Courier New', monospace;
+            background: #000;
+            color: #00ff00;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background:
+                radial-gradient(ellipse at center, transparent 0%, rgba(0, 0, 0, 0.8) 100%),
+                repeating-linear-gradient(90deg, transparent, transparent 98px, rgba(0, 255, 0, 0.03) 100px);
+            z-index: -1;
+            animation: scan 3s linear infinite;
+        }
+
+        @keyframes scan {
+            0% {
+                background-position: 0 0;
+            }
+
+            100% {
+                background-position: 100px 0;
+            }
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background: linear-gradient(135deg, rgba(0, 255, 0, 0.1), rgba(0, 100, 0, 0.1));
+            border: 2px solid #00ff00;
+            margin: 20px;
+            border-radius: 10px;
+            box-shadow: 0 0 20px rgba(0, 255, 0, 0.3);
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 0 0 10px #00ff00;
+            letter-spacing: 3px;
+        }
+
+        .navigation {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin: 20px 0;
+        }
+
+        .nav-btn {
+            padding: 12px 25px;
+            background: rgba(0, 50, 0, 0.6);
+            border: 2px solid #00aa00;
+            color: #00ff00;
+            text-decoration: none;
+            border-radius: 8px;
+            transition: all 0.3s ease;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn:hover,
+        .nav-btn.active {
+            background: rgba(0, 100, 0, 0.8);
+            border-color: #00ff00;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.4);
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        .panel {
+            background: rgba(0, 30, 0, 0.8);
+            border: 2px solid #00aa00;
+            border-radius: 15px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+        }
+
+        .panel-title {
+            font-size: 1.5em;
+            font-weight: bold;
+            margin-bottom: 20px;
+            text-align: center;
+            color: #00ff00;
+            text-shadow: 0 0 10px #00ff00;
+        }
+
+        .analytics-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+
+        .participant-selector {
+            margin-bottom: 20px;
+        }
+
+        .selector-label {
+            font-size: 1.1em;
+            margin-bottom: 10px;
+            color: #00ff00;
+        }
+
+        .participant-select {
+            width: 100%;
+            padding: 12px;
+            background: rgba(0, 50, 0, 0.8);
+            border: 2px solid #00aa00;
+            border-radius: 8px;
+            color: #00ff00;
+            font-family: 'Courier New', monospace;
+            font-size: 1em;
+        }
+
+        .participant-select:focus {
+            outline: none;
+            border-color: #00ff00;
+            box-shadow: 0 0 10px rgba(0, 255, 0, 0.3);
+        }
+
+        .plot-container {
+            background: rgba(0, 40, 0, 0.6);
+            border: 1px solid #00aa00;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            min-height: 300px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .plot-title {
+            font-size: 1.2em;
+            color: #00ff00;
+            margin-bottom: 15px;
+            text-shadow: 0 0 5px #00ff00;
+        }
+
+        .plot-image {
+            max-width: 100%;
+            height: auto;
+            border-radius: 8px;
+        }
+
+        .no-data-message {
+            color: #00aa00;
+            font-size: 1.1em;
+            opacity: 0.8;
+            padding: 40px;
+            border: 2px dashed #00aa00;
+            border-radius: 8px;
+        }
+
+        .detailed-analysis {
+            margin-top: 20px;
+        }
+
+        .analysis-section {
+            background: rgba(0, 50, 0, 0.4);
+            border: 1px solid #00aa00;
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+        }
+
+        .analysis-title {
+            font-size: 1.1em;
+            color: #00ff00;
+            margin-bottom: 10px;
+            font-weight: bold;
+        }
+
+        .rep-breakdown {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .rep-card {
+            background: rgba(0, 40, 0, 0.6);
+            border: 1px solid #00aa00;
+            border-radius: 6px;
+            padding: 12px;
+        }
+
+        .rep-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .rep-number {
+            font-weight: bold;
+            color: #00ff00;
+        }
+
+        .rep-grade {
+            background: rgba(0, 100, 0, 0.8);
+            color: #00ff00;
+            padding: 2px 8px;
+            border-radius: 8px;
+            font-size: 0.8em;
+            border: 1px solid #00ff00;
+        }
+
+        .rep-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 8px;
+            font-size: 0.9em;
+        }
+
+        .detail-item {
+            color: #00aa00;
+        }
+
+        .warning-indicators {
+            margin-top: 10px;
+        }
+
+        .warning-badge {
+            background: rgba(255, 68, 68, 0.2);
+            color: #ff4444;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-size: 0.7em;
+            margin: 2px;
+            display: inline-block;
+            border: 1px solid #ff4444;
+        }
+
+        .loading-spinner {
+            text-align: center;
+            color: #00aa00;
+            font-size: 1.1em;
+            padding: 40px;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .spinner {
+            display: inline-block;
+            animation: spin 1s linear infinite;
+        }
+
+        @media (max-width: 768px) {
+            .analytics-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .rep-breakdown {
+                grid-template-columns: 1fr;
+            }
+
+            .rep-details {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>📊 PERFORMANCE ANALYTICS CENTER 📊</h1>
+        <p>Advanced Biomechanical Analysis & Movement Intelligence</p>
+    </div>
+
+    <div class="navigation">
+        <a href="/" class="nav-btn">🏠 Dashboard</a>
+        <a href="/competition" class="nav-btn">🏆 Competition</a>
+        <a href="/analytics" class="nav-btn active">📊 Analytics</a>
+        <a href="/leaderboard" class="nav-btn">🥇 Leaderboard</a>
+    </div>
+
+    <div class="container">
+        <!-- Participant Selection -->
+        <div class="panel">
+            <div class="panel-title">🎯 PARTICIPANT ANALYSIS</div>
+            <div class="participant-selector">
+                <div class="selector-label">SELECT PARTICIPANT FOR DETAILED ANALYSIS:</div>
+                <select class="participant-select" id="participantSelect">
+                    <option value="">LOADING PARTICIPANTS...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Visualization Plots -->
+        <div class="panel" id="plotsPanel" style="display: none;">
+            <div class="panel-title">📈 PERFORMANCE VISUALIZATIONS</div>
+            <div class="analytics-grid" id="plotsGrid">
+                <!-- Plots will be dynamically loaded here -->
+            </div>
+        </div>
+
+        <!-- Detailed Analysis -->
+        <div class="panel" id="analysisPanel" style="display: none;">
+            <div class="panel-title">🔍 DETAILED PERFORMANCE BREAKDOWN</div>
+            <div class="detailed-analysis" id="detailedAnalysis">
+                <!-- Detailed analysis will be loaded here -->
+            </div>
+        </div>
+
+        <!-- No Data Message -->
+        <div class="panel" id="noDataPanel">
+            <div class="no-data-message">
+                >>> NO COMPLETED SESSIONS FOUND <<<br><br>
+                    Complete at least one session to view analytics data
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let participants = [];
+        let currentAnalysis = null;
+
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('📊 Performance Analytics Center Loaded');
+            loadParticipants();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            const participantSelect = document.getElementById('participantSelect');
+            participantSelect.addEventListener('change', function () {
+                const selectedId = this.value;
+                if (selectedId) {
+                    loadParticipantAnalysis(selectedId);
+                } else {
+                    hideAnalysis();
+                }
+            });
+        }
+
+        async function loadParticipants() {
+            try {
+                // For now, we'll simulate participants data
+                // In a full implementation, you'd have an API endpoint for all participants
+
+                const response = await fetch('/api/status');
+                const data = await response.json();
+
+                // Create mock participants from leaderboard data
+                participants = [];
+                if (data.leaderboard && data.leaderboard.length > 0) {
+                    participants = data.leaderboard.map((entry, index) => ({
+                        id: `participant_${index}`,
+                        name: entry.name,
+                        completed: true,
+                        score: entry.score,
+                        grade: entry.grade,
+                        rep_count: entry.rep_count
+                    }));
+                }
+
+                updateParticipantSelect();
+            } catch (error) {
+                console.error('Error loading participants:', error);
+                updateParticipantSelect();
+            }
+        }
+
+        function updateParticipantSelect() {
+            const select = document.getElementById('participantSelect');
+
+            if (participants.length === 0) {
+                select.innerHTML = '<option value="">NO COMPLETED SESSIONS AVAILABLE</option>';
+                document.getElementById('noDataPanel').style.display = 'block';
+                return;
+            }
+
+            document.getElementById('noDataPanel').style.display = 'none';
+
+            const options = ['<option value="">-- SELECT PARTICIPANT --</option>'];
+            participants.forEach(participant => {
+                options.push(`
+                    <option value="${participant.id}">
+                        ${participant.name.toUpperCase()} - GRADE: ${participant.grade} (${participant.score.toFixed(1)})
+                    </option>
+                `);
+            });
+
+            select.innerHTML = options.join('');
+        }
+
+        async function loadParticipantAnalysis(participantId) {
+            try {
+                showLoadingState();
+
+                // For demo purposes, we'll simulate analysis data
+                // In a real implementation, you'd call: /api/participant_analysis/${participantId}
+
+                const participant = participants.find(p => p.id === participantId);
+                if (!participant) return;
+
+                // Simulate analysis data
+                const mockAnalysis = generateMockAnalysis(participant);
+
+                displayAnalysis(mockAnalysis);
+                displayPlots(participant);
+
+            } catch (error) {
+                console.error('Error loading participant analysis:', error);
+                showErrorState();
+            }
+        }
+
+        function generateMockAnalysis(participant) {
+            const repCount = participant.rep_count || 5;
+            const reps = [];
+
+            for (let i = 1; i <= repCount; i++) {
+                const baseScore = participant.score + (Math.random() - 0.5) * 10;
+                const warnings = [];
+
+                if (Math.random() < 0.3) warnings.push('asymmetric_movement');
+                if (Math.random() < 0.2) warnings.push('torso_instability');
+                if (Math.random() < 0.25) warnings.push('jerky_movement');
+
+                reps.push({
+                    rep_number: i,
+                    score: Math.max(50, Math.min(100, baseScore)),
+                    grade: getGradeFromScore(baseScore),
+                    duration: 2.5 + Math.random() * 2,
+                    rom_total: 70 + Math.random() * 20,
+                    symmetry_diff: Math.random() * 12,
+                    warnings: warnings,
+                    detailed_scores: {
+                        rom: Math.random() * 20,
+                        symmetry: Math.random() * 15,
+                        tempo: Math.random() * 12,
+                        stability: Math.random() * 15,
+                        smoothness: Math.random() * 12,
+                        elbow: Math.random() * 8,
+                        path: Math.random() * 8,
+                        scapular: Math.random() * 5,
+                        trajectory: Math.random() * 5
+                    }
+                });
+            }
+
+            return {
+                participant_name: participant.name,
+                final_score: participant.score,
+                form_grade: participant.grade,
+                rep_count: repCount,
+                total_duration: repCount * 3.2,
+                reps: reps
+            };
+        }
+
+        function getGradeFromScore(score) {
+            if (score >= 90) return 'A+';
+            if (score >= 85) return 'A';
+            if (score >= 80) return 'A-';
+            if (score >= 75) return 'B+';
+            if (score >= 70) return 'B';
+            if (score >= 65) return 'B-';
+            if (score >= 60) return 'C+';
+            if (score >= 55) return 'C';
+            return 'F';
+        }
+
+        function showLoadingState() {
+            document.getElementById('plotsPanel').style.display = 'block';
+            document.getElementById('analysisPanel').style.display = 'none';
+
+            document.getElementById('plotsGrid').innerHTML = `
+                <div class="loading-spinner">
+                    <div class="spinner">⚡</div><br>
+                    GENERATING PERFORMANCE VISUALIZATIONS...<br>
+                    ANALYZING BIOMECHANICAL DATA...
+                </div>
+            `;
+        }
+
+        function displayPlots(participant) {
+            // Simulate plot generation
+            const plotsGrid = document.getElementById('plotsGrid');
+
+            plotsGrid.innerHTML = `
+                <div class="plot-container">
+                    <div class="plot-title">📈 REP SCORES PROGRESSION</div>
+                    <div class="no-data-message">
+                        PLOT GENERATION SYSTEM<br>
+                        BIOMECHANICAL ANALYSIS CHARTS<br>
+                        [VISUALIZATION PLACEHOLDER]<br><br>
+                        Rep-by-rep scoring trends and improvement patterns
+                    </div>
+                </div>
+                
+                <div class="plot-container">
+                    <div class="plot-title">🎯 RANGE OF MOTION ANALYSIS</div>
+                    <div class="no-data-message">
+                        ROM ANALYSIS SYSTEM<br>
+                        BILATERAL COMPARISON CHARTS<br>
+                        [VISUALIZATION PLACEHOLDER]<br><br>
+                        Left vs right arm ROM consistency analysis
+                    </div>
+                </div>
+                
+                <div class="plot-container">
+                    <div class="plot-title">🕸️ FORM METRICS RADAR</div>
+                    <div class="no-data-message">
+                        MULTI-DIMENSIONAL FORM ANALYSIS<br>
+                        RADAR CHART VISUALIZATION<br>
+                        [VISUALIZATION PLACEHOLDER]<br><br>
+                        Comprehensive form quality assessment
+                    </div>
+                </div>
+                
+                <div class="plot-container">
+                    <div class="plot-title">🛤️ MOVEMENT TRAJECTORY</div>
+                    <div class="no-data-message">
+                        3D TRAJECTORY ANALYSIS<br>
+                        PATH CONSISTENCY MAPPING<br>
+                        [VISUALIZATION PLACEHOLDER]<br><br>
+                        Wrist trajectory patterns and smoothness
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayAnalysis(analysis) {
+            document.getElementById('analysisPanel').style.display = 'block';
+            currentAnalysis = analysis;
+
+            const detailedAnalysis = document.getElementById('detailedAnalysis');
+
+            // Session Overview
+            const sessionOverview = `
+                <div class="analysis-section">
+                    <div class="analysis-title">🎯 SESSION OVERVIEW</div>
+                    <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px;">
+                        <div class="detail-item">
+                            <strong>PARTICIPANT:</strong> ${analysis.participant_name.toUpperCase()}
+                        </div>
+                        <div class="detail-item">
+                            <strong>FINAL SCORE:</strong> ${analysis.final_score.toFixed(1)}/100
+                        </div>
+                        <div class="detail-item">
+                            <strong>FORM GRADE:</strong> ${analysis.form_grade}
+                        </div>
+                        <div class="detail-item">
+                            <strong>TOTAL REPS:</strong> ${analysis.rep_count}
+                        </div>
+                        <div class="detail-item">
+                            <strong>SESSION TIME:</strong> ${analysis.total_duration.toFixed(1)}s
+                        </div>
+                        <div class="detail-item">
+                            <strong>AVG REP TIME:</strong> ${(analysis.total_duration / analysis.rep_count).toFixed(1)}s
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Rep-by-Rep Breakdown
+            const repBreakdown = `
+                <div class="analysis-section">
+                    <div class="analysis-title">📋 REP-BY-REP BREAKDOWN</div>
+                    <div class="rep-breakdown">
+                        ${analysis.reps.map(rep => `
+                            <div class="rep-card">
+                                <div class="rep-header">
+                                    <div class="rep-number">REP ${rep.rep_number}</div>
+                                    <div class="rep-grade">${rep.grade}</div>
+                                </div>
+                                <div class="rep-details">
+                                    <div class="detail-item">Score: ${rep.score.toFixed(1)}</div>
+                                    <div class="detail-item">Time: ${rep.duration.toFixed(1)}s</div>
+                                    <div class="detail-item">ROM: ${rep.rom_total.toFixed(1)}°</div>
+                                    <div class="detail-item">Symmetry: ${rep.symmetry_diff.toFixed(1)}°</div>
+                                </div>
+                                ${rep.warnings.length > 0 ? `
+                                    <div class="warning-indicators">
+                                        ${rep.warnings.map(warning =>
+                `<span class="warning-badge">${warning.replace('_', ' ').toUpperCase()}</span>`
+            ).join('')}
+                                    </div>
+                                ` : ''}
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `;
+
+            detailedAnalysis.innerHTML = sessionOverview + repBreakdown;
+        }
+
+        function hideAnalysis() {
+            document.getElementById('plotsPanel').style.display = 'none';
+            document.getElementById('analysisPanel').style.display = 'none';
+        }
+
+        function showErrorState() {
+            document.getElementById('plotsGrid').innerHTML = `
+                <div class="no-data-message">
+                    ❌ ERROR LOADING ANALYSIS DATA ❌<br><br>
+                    Unable to retrieve participant analysis.<br>
+                    Please try selecting a different participant.
+                </div>
+            `;
+        }
+
+        // Auto-refresh participants list
+        setInterval(loadParticipants, 10000); // Every 10 seconds
+    </script>
+</body>
+
+</html>

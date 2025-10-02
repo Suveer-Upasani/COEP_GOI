@@ -1,0 +1,822 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lateral Raise Competition Tracker</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        .header {
+            text-align: center;
+            padding: 20px 0;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .header h1 {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.5);
+        }
+
+        .header p {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .main-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 20px;
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .video-section {
+            background: rgba(0, 0, 0, 0.2);
+            border-radius: 15px;
+            padding: 20px;
+        }
+
+        .video-container {
+            position: relative;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            box-shadow: 0 8px 32px rgba(0, 0, 0, 0.3);
+        }
+
+        .video-feed {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .video-label {
+            position: absolute;
+            top: 10px;
+            left: 10px;
+            background: rgba(0, 0, 0, 0.7);
+            padding: 5px 15px;
+            border-radius: 20px;
+            font-weight: bold;
+            font-size: 0.9em;
+        }
+
+        .controls {
+            display: flex;
+            gap: 15px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 20px;
+        }
+
+        .btn {
+            padding: 12px 25px;
+            border: none;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.3);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.4);
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .btn-primary {
+            background: #007bff;
+            color: white;
+        }
+
+        .btn-success {
+            background: #28a745;
+            color: white;
+        }
+
+        .btn-danger {
+            background: #dc3545;
+            color: white;
+        }
+
+        .btn-warning {
+            background: #ffc107;
+            color: black;
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+
+        .sidebar {
+            display: flex;
+            flex-direction: column;
+            gap: 20px;
+        }
+
+        .status-panel,
+        .leaderboard-panel,
+        .metrics-panel {
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 15px;
+            padding: 20px;
+            backdrop-filter: blur(10px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .panel-title {
+            font-size: 1.4em;
+            font-weight: bold;
+            margin-bottom: 15px;
+            text-align: center;
+            color: #ffc107;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.5);
+        }
+
+        .status-info {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .status-item {
+            text-align: center;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+
+        .status-label {
+            font-size: 0.8em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .status-value {
+            font-size: 1.2em;
+            font-weight: bold;
+        }
+
+        .tracking-active {
+            background: rgba(40, 167, 69, 0.3);
+            border: 2px solid #28a745;
+        }
+
+        .tracking-inactive {
+            background: rgba(108, 117, 125, 0.3);
+            border: 2px solid #6c757d;
+        }
+
+        .leaderboard {
+            max-height: 400px;
+            overflow-y: auto;
+        }
+
+        .leaderboard-entry {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px;
+            margin-bottom: 8px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+            transition: all 0.3s ease;
+        }
+
+        .leaderboard-entry:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateX(5px);
+        }
+
+        .rank-medal {
+            font-size: 1.2em;
+            margin-right: 10px;
+        }
+
+        .participant-name {
+            flex-grow: 1;
+            font-weight: bold;
+        }
+
+        .score {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #ffc107;
+        }
+
+        .metrics-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 10px;
+        }
+
+        .metric-item {
+            background: rgba(255, 255, 255, 0.1);
+            padding: 10px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .metric-label {
+            font-size: 0.8em;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .metric-value {
+            font-size: 1.1em;
+            font-weight: bold;
+        }
+
+        .warning-alert {
+            background: rgba(220, 53, 69, 0.2);
+            border: 1px solid #dc3545;
+            border-radius: 8px;
+            padding: 10px;
+            margin-top: 15px;
+        }
+
+        .instructions {
+            background: rgba(0, 123, 255, 0.2);
+            border: 1px solid #007bff;
+            border-radius: 15px;
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .instructions h3 {
+            color: #ffc107;
+            margin-bottom: 15px;
+        }
+
+        .instructions ol {
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin-bottom: 8px;
+            line-height: 1.5;
+        }
+
+        @media (max-width: 768px) {
+            .main-container {
+                grid-template-columns: 1fr;
+            }
+
+            .header h1 {
+                font-size: 2em;
+            }
+
+            .controls {
+                justify-content: center;
+            }
+
+            .btn {
+                padding: 10px 20px;
+                font-size: 0.9em;
+            }
+        }
+
+        .pulse {
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+            }
+
+            50% {
+                transform: scale(1.05);
+            }
+
+            100% {
+                transform: scale(1);
+            }
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <div class="header">
+        <h1>🏋️‍♀️ Lateral Raise Competition 🏋️‍♂️</h1>
+        <p id="competition-name">Loading...</p>
+    </div>
+
+    <div class="main-container">
+        <!-- Video Section -->
+        <div class="video-section">
+            <!-- Main Camera Feed -->
+            <div class="video-container">
+                <img src="/video_feed" alt="Camera Feed" class="video-feed" id="main-feed">
+                <div class="video-label">📹 Main View</div>
+            </div>
+
+            <!-- Mesh Feed -->
+            <div class="video-container">
+                <img src="/mesh_feed" alt="Mesh Feed" class="video-feed" id="mesh-feed">
+                <div class="video-label">🦴 Pose Mesh</div>
+            </div>
+
+            <!-- Controls -->
+            <div class="controls">
+                <button class="btn btn-primary" id="new-participant-btn">
+                    ➕ New Participant
+                </button>
+                <button class="btn btn-success" id="start-btn" disabled>
+                    ▶️ Start Tracking
+                </button>
+                <button class="btn btn-danger" id="stop-btn" disabled>
+                    ⏹️ Stop & Save
+                </button>
+                <button class="btn btn-warning" id="reset-btn" disabled>
+                    🔄 Reset Reps
+                </button>
+            </div>
+        </div>
+
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <!-- Status Panel -->
+            <div class="status-panel" id="status-panel">
+                <div class="panel-title">📊 Current Status</div>
+                <div class="status-info">
+                    <div class="status-item">
+                        <div class="status-label">Participant</div>
+                        <div class="status-value" id="current-participant">None</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Reps</div>
+                        <div class="status-value" id="rep-count">0</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">State</div>
+                        <div class="status-value" id="rep-state">IDLE</div>
+                    </div>
+                    <div class="status-item">
+                        <div class="status-label">Latest Score</div>
+                        <div class="status-value" id="latest-score">--</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Live Metrics Panel -->
+            <div class="metrics-panel" id="metrics-panel" style="display: none;">
+                <div class="panel-title">📈 Live Metrics</div>
+                <div class="metrics-grid">
+                    <div class="metric-item">
+                        <div class="metric-label">Left Arm</div>
+                        <div class="metric-value" id="left-angle">--°</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Right Arm</div>
+                        <div class="metric-value" id="right-angle">--°</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Average</div>
+                        <div class="metric-value" id="avg-angle">--°</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Symmetry</div>
+                        <div class="metric-value" id="symmetry-diff">--°</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Torso Tilt</div>
+                        <div class="metric-value" id="torso-tilt">--°</div>
+                    </div>
+                    <div class="metric-item">
+                        <div class="metric-label">Tracking</div>
+                        <div class="metric-value" id="visibility">--%</div>
+                    </div>
+                </div>
+                <div id="warnings-container"></div>
+            </div>
+
+            <!-- Leaderboard -->
+            <div class="leaderboard-panel">
+                <div class="panel-title">🏆 Leaderboard</div>
+                <div class="leaderboard" id="leaderboard">
+                    <div style="text-align: center; opacity: 0.7; padding: 20px;">
+                        No participants yet<br>
+                        Click "New Participant" to start!
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Instructions -->
+    <div class="instructions">
+        <h3>🎯 How to Use:</h3>
+        <ol>
+            <li><strong>New Participant:</strong> Click to add a challenger (auto-generates name)</li>
+            <li><strong>Position:</strong> Stand in front of camera, arms at sides</li>
+            <li><strong>Start:</strong> Click "Start Tracking" when ready</li>
+            <li><strong>Exercise:</strong> Perform lateral raises with proper form</li>
+            <li><strong>Finish:</strong> Click "Stop & Save" when done</li>
+            <li><strong>Results:</strong> View score on leaderboard and continue with next participant!</li>
+        </ol>
+    </div>
+
+    <script>
+        // Global state
+        let currentStatus = {};
+        let updateInterval;
+
+        // DOM elements
+        const newParticipantBtn = document.getElementById('new-participant-btn');
+        const startBtn = document.getElementById('start-btn');
+        const stopBtn = document.getElementById('stop-btn');
+        const resetBtn = document.getElementById('reset-btn');
+        const statusPanel = document.getElementById('status-panel');
+        const metricsPanel = document.getElementById('metrics-panel');
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function () {
+            console.log('🚀 Lateral Raise Competition Tracker Loaded');
+            startStatusUpdates();
+            setupEventListeners();
+        });
+
+        function setupEventListeners() {
+            newParticipantBtn.addEventListener('click', addNewParticipant);
+            startBtn.addEventListener('click', startTracking);
+            stopBtn.addEventListener('click', stopTracking);
+            resetBtn.addEventListener('click', resetReps);
+        }
+
+        function startStatusUpdates() {
+            updateStatus(); // Initial update
+            updateInterval = setInterval(updateStatus, 1000); // Update every second
+        }
+
+        async function updateStatus() {
+            try {
+                const response = await fetch('/api/status');
+                const data = await response.json();
+                currentStatus = data;
+
+                updateUI(data);
+            } catch (error) {
+                console.error('Error updating status:', error);
+            }
+        }
+
+        function updateUI(status) {
+            // Update competition name
+            document.getElementById('competition-name').textContent = status.competition_name || 'Lateral Raise Challenge';
+
+            // Update current participant
+            document.getElementById('current-participant').textContent = status.current_participant || 'None';
+            document.getElementById('rep-count').textContent = status.rep_count || 0;
+            document.getElementById('rep-state').textContent = status.rep_state?.toUpperCase() || 'IDLE';
+            document.getElementById('latest-score').textContent = status.latest_score ? status.latest_score.toFixed(1) : '--';
+
+            // Update status panel styling
+            if (status.tracking_active) {
+                statusPanel.className = 'status-panel tracking-active pulse';
+            } else {
+                statusPanel.className = 'status-panel tracking-inactive';
+            }
+
+            // Update button states
+            updateButtons(status);
+
+            // Update live metrics
+            updateMetrics(status);
+
+            // Update leaderboard
+            updateLeaderboard(status.leaderboard || []);
+
+            // Update warnings
+            updateWarnings(status.latest_warnings || []);
+        }
+
+        function updateButtons(status) {
+            const hasParticipant = status.current_participant && !status.participant_completed;
+            const isTracking = status.tracking_active;
+
+            startBtn.disabled = !hasParticipant || isTracking;
+            stopBtn.disabled = !isTracking;
+            resetBtn.disabled = !hasParticipant || isTracking;
+
+            // Update button text based on state
+            if (isTracking) {
+                startBtn.textContent = '⏸️ Tracking...';
+                startBtn.classList.add('pulse');
+            } else {
+                startBtn.textContent = '▶️ Start Tracking';
+                startBtn.classList.remove('pulse');
+            }
+        }
+
+        function updateMetrics(status) {
+            if (status.current_metrics && status.tracking_active) {
+                metricsPanel.style.display = 'block';
+
+                document.getElementById('left-angle').textContent = Math.round(status.current_metrics.left_angle) + '°';
+                document.getElementById('right-angle').textContent = Math.round(status.current_metrics.right_angle) + '°';
+                document.getElementById('avg-angle').textContent = Math.round(status.current_metrics.avg_angle) + '°';
+                document.getElementById('symmetry-diff').textContent = Math.round(status.current_metrics.symmetry_diff) + '°';
+                document.getElementById('torso-tilt').textContent = status.current_metrics.torso_tilt.toFixed(1) + '°';
+                document.getElementById('visibility').textContent = Math.round(status.current_metrics.visibility * 100) + '%';
+
+                // Color coding for metrics
+                const symmetryElement = document.getElementById('symmetry-diff');
+                const symmetryValue = status.current_metrics.symmetry_diff;
+                if (symmetryValue > 10) {
+                    symmetryElement.style.color = '#dc3545';
+                } else if (symmetryValue > 5) {
+                    symmetryElement.style.color = '#ffc107';
+                } else {
+                    symmetryElement.style.color = '#28a745';
+                }
+
+                const visibilityElement = document.getElementById('visibility');
+                const visibilityValue = status.current_metrics.visibility;
+                if (visibilityValue < 0.7) {
+                    visibilityElement.style.color = '#dc3545';
+                } else if (visibilityValue < 0.9) {
+                    visibilityElement.style.color = '#ffc107';
+                } else {
+                    visibilityElement.style.color = '#28a745';
+                }
+            } else {
+                metricsPanel.style.display = 'none';
+            }
+        }
+
+        function updateLeaderboard(leaderboard) {
+            const leaderboardElement = document.getElementById('leaderboard');
+
+            if (!leaderboard || leaderboard.length === 0) {
+                leaderboardElement.innerHTML = `
+                    <div style="text-align: center; opacity: 0.7; padding: 20px;">
+                        No participants yet<br>
+                        Click "New Participant" to start!
+                    </div>
+                `;
+                return;
+            }
+
+            const html = leaderboard.map(entry => `
+                <div class="leaderboard-entry fade-in">
+                    <span class="rank-medal">${entry.rank}</span>
+                    <span class="participant-name">${entry.name}</span>
+                    <div>
+                        <div class="score">${entry.score.toFixed(1)}</div>
+                        <div style="font-size: 0.8em; opacity: 0.8;">${entry.rep_count} reps</div>
+                    </div>
+                </div>
+            `).join('');
+
+            leaderboardElement.innerHTML = html;
+        }
+
+        function updateWarnings(warnings) {
+            const container = document.getElementById('warnings-container');
+
+            if (!warnings || warnings.length === 0) {
+                container.innerHTML = '';
+                return;
+            }
+
+            const warningText = warnings.map(w => w.replace('_', ' ').toUpperCase()).join(', ');
+            container.innerHTML = `
+                <div class="warning-alert">
+                    <strong>⚠️ Warnings:</strong> ${warningText}
+                </div>
+            `;
+        }
+
+        // Button event handlers
+        async function addNewParticipant() {
+            try {
+                newParticipantBtn.disabled = true;
+                newParticipantBtn.textContent = '⏳ Adding...';
+
+                const response = await fetch('/api/new_participant', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    console.log('✅ New participant added:', result.participant.name);
+                    showNotification(`New participant: ${result.participant.name}`, 'success');
+                } else {
+                    showNotification('Error adding participant: ' + result.error, 'error');
+                }
+
+            } catch (error) {
+                console.error('Error adding participant:', error);
+                showNotification('Network error adding participant', 'error');
+            } finally {
+                newParticipantBtn.disabled = false;
+                newParticipantBtn.textContent = '➕ New Participant';
+            }
+        }
+
+        async function startTracking() {
+            try {
+                startBtn.disabled = true;
+
+                const response = await fetch('/api/start_tracking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    console.log('✅ Tracking started');
+                    showNotification('Tracking started! Begin your lateral raises.', 'success');
+                } else {
+                    showNotification('Error starting tracking: ' + result.error, 'error');
+                }
+
+            } catch (error) {
+                console.error('Error starting tracking:', error);
+                showNotification('Network error starting tracking', 'error');
+            }
+        }
+
+        async function stopTracking() {
+            try {
+                stopBtn.disabled = true;
+                stopBtn.textContent = '⏳ Saving...';
+
+                const response = await fetch('/api/stop_tracking', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    console.log('✅ Tracking stopped');
+                    showNotification(`Session complete! Final score: ${result.final_score.toFixed(1)}/100 (${result.rep_count} reps)`, 'success');
+                } else {
+                    showNotification('Error stopping tracking: ' + result.error, 'error');
+                }
+
+            } catch (error) {
+                console.error('Error stopping tracking:', error);
+                showNotification('Network error stopping tracking', 'error');
+            } finally {
+                stopBtn.textContent = '⏹️ Stop & Save';
+            }
+        }
+
+        async function resetReps() {
+            if (!confirm('Reset rep counter for current participant?')) {
+                return;
+            }
+
+            try {
+                resetBtn.disabled = true;
+                resetBtn.textContent = '⏳ Resetting...';
+
+                const response = await fetch('/api/reset_reps', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' }
+                });
+
+                const result = await response.json();
+
+                if (result.success) {
+                    console.log('✅ Reps reset');
+                    showNotification('Rep counter reset', 'success');
+                } else {
+                    showNotification('Error resetting reps: ' + result.error, 'error');
+                }
+
+            } catch (error) {
+                console.error('Error resetting reps:', error);
+                showNotification('Network error resetting reps', 'error');
+            } finally {
+                resetBtn.disabled = false;
+                resetBtn.textContent = '🔄 Reset Reps';
+            }
+        }
+
+        function showNotification(message, type) {
+            // Create notification element
+            const notification = document.createElement('div');
+            notification.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                padding: 15px 20px;
+                border-radius: 8px;
+                color: white;
+                font-weight: bold;
+                z-index: 1000;
+                max-width: 300px;
+                animation: slideIn 0.3s ease-out;
+                box-shadow: 0 4px 15px rgba(0,0,0,0.3);
+            `;
+
+            if (type === 'success') {
+                notification.style.background = '#28a745';
+            } else if (type === 'error') {
+                notification.style.background = '#dc3545';
+            } else {
+                notification.style.background = '#007bff';
+            }
+
+            notification.textContent = message;
+            document.body.appendChild(notification);
+
+            // Remove after 4 seconds
+            setTimeout(() => {
+                notification.style.animation = 'slideOut 0.3s ease-in';
+                setTimeout(() => {
+                    if (notification.parentNode) {
+                        notification.parentNode.removeChild(notification);
+                    }
+                }, 300);
+            }, 4000);
+        }
+
+        // Add CSS animations
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // Handle visibility change (tab switching)
+        document.addEventListener('visibilitychange', function () {
+            if (document.hidden) {
+                // Tab is hidden, reduce update frequency
+                if (updateInterval) {
+                    clearInterval(updateInterval);
+                }
+                updateInterval = setInterval(updateStatus, 5000); // Update every 5 seconds
+            } else {
+                // Tab is visible, normal update frequency
+                if (updateInterval) {
+                    clearInterval(updateInterval);
+                }
+                updateInterval = setInterval(updateStatus, 1000); // Update every second
+                updateStatus(); // Immediate update
+            }
+        });
+    </script>
+</body>
+
+</html>
